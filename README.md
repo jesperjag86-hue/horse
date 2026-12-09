@@ -6,19 +6,37 @@ Inside Horizon (the AI task board) the mail handler hands every renewal mail's t
 
 The project has the same layout as the hiro, hippo and hare projects next to it.
 
+## Layout
+
+Like Horizon's: one folder per part, and only what you edit most in the root.
+
+```
+README.md  Makefile  CLAUDE.md
+hyperparams.py      every setting of the pipeline (models, prompts, rules): edit here
+backend/            the Python: main.py (the graph), pipeline/, runs/ (the run service), dummy_data/, tests/,
+                    pyproject.toml, Dockerfile (built from the root: docker build -f backend/Dockerfile .)
+frontend/           the web page
+deploy/docker/      compose.yaml, and .env with the keys (copy .env.example)
+
+```
+
+`make` runs everything from the right folder; Python runs in `backend/` with the root on its path,
+so `import hyperparams` finds `hyperparams.py`. Data, runs and the cache are in `backend/.data`,
+`backend/.run` and `backend/.cache`.
+
 ## Quick start
 
 ```bash
-cp .env.example .env              # set GROQ_API_KEY (free key, no card: https://console.groq.com/keys)
+cp deploy/docker/.env.example deploy/docker/.env              # set GROQ_API_KEY (free key, no card: https://console.groq.com/keys)
 make up                           # web page, pipeline API, run service and database -> http://localhost:8083
 ```
 
 Without Docker:
 
 ```bash
-uv sync
-uv run python -m dummy_data       # 6 renewal pairs with answer files in .data/
-uv run python main.py             # compare them all; prints the accuracy against the answer files
+make install
+make samples       # 6 renewal pairs with answer files in .data/
+make run             # compare them all; prints the accuracy against the answer files
 make dev-api                      # the pipeline API on :8040
 make dev-web                      # the web page on :5183
 make test                         # Python and web page tests (no API calls)

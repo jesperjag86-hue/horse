@@ -7,7 +7,9 @@ name: comparison-pipeline
 
 services:
   horse-pipeline:
-    build: .
+    build:
+      context: ../..   # the project root: hyperparams.py and backend/
+      dockerfile: backend/Dockerfile
     image: comparison-pipeline-api
     env_file: .env          # GROQ_API_KEY (and LLAMA_CLOUD_API_KEY for engine="llamaparse")
     read_only: true         # requests read and write no files; nothing can be stored
@@ -35,7 +37,9 @@ services:
   # Keeps the runs (runs/), in horse-db. Standalone it has no Horizon and no mailbox,
   # so /runs stays empty; inside Horizon the mail handler hands it the renewal pairs.
   horse-runs:
-    build: .
+    build:
+      context: ../..   # the project root: hyperparams.py and backend/
+      dockerfile: backend/Dockerfile
     image: comparison-pipeline-api
     entrypoint: ["python", "-m", "runs"]
     environment:
@@ -60,7 +64,7 @@ services:
     restart: unless-stopped
 
   horse-web:
-    build: ./frontend
+    build: ../../frontend
     image: comparison-pipeline-web
     ports:
       - "${PORT:-8083}:8080"   # 8080 HIRO, 8081 HIPPO, 8082 HARE

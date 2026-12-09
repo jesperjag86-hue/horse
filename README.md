@@ -75,4 +75,6 @@ On a run's page the underwriter sees both PDFs, the facts, the changes table and
 
 ## Inside Horizon
 
-Horizon builds and starts the four containers from this folder (`HORSE_PROJECT_DIR`, default `../horse` next to horizon), with the same names as in `compose.yaml`. The page is at http://localhost:8003; the database at `127.0.0.1:5436` (`make horse-db` in horizon). The mail handler hands pairs to `http://horse-runs:8003/inbox` with `INBOX_TOKEN`; the run service reports to Horizon with HORSE's API key. The pipeline's keys come from this project's `.env`.
+Horizon builds and starts the four containers from this folder (`HORSE_PROJECT_DIR`, default `../horse` next to horizon), with the same names as in `compose.yaml`. The page is at http://localhost:8003. The mail handler hands pairs to `http://horse-runs:8003/inbox` with `INBOX_TOKEN`; the run service reports to Horizon with HORSE's API key. The pipeline's keys come from this project's `.env`.
+
+**Inside Horizon, the tables are in Horizon's one database**: database `horizon`, schema `horse`, with the login `horse` (password `HORSE_DB_PASSWORD` in this project's `deploy/docker/.env`), which owns only that schema and starts there. Look them up with `make horse-db` in horizon, or `make db` there for every app's schema; Horizon's README, "The database", has the picture. Run on its own (`make up` here), the app keeps its own small database.

@@ -5,6 +5,7 @@ For the web page (through its nginx, at /api/...; no login):
     GET  /api/runs[?mail=<mail id>|?pair=<old SHA-256>:<new SHA-256>]   the latest runs;
                                         from one mail; of one pair
     GET  /api/runs/<id>                 one run (what a card on Horizon's board links to)
+    GET  /api/runs/<id>/flow            its way through the system, for Horizon's "Show the flow"
     GET  /api/runs/<id>/pdf/old|new     its old or new policy
     POST /api/runs/<id>/store           the comparison is checked: stored on the policy, Horizon
                                         moves the card to Completed
@@ -32,6 +33,7 @@ from urllib.parse import quote
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import Response
 
+from .flow import build_flow
 from .horizon import Horizon, Send, urllib_send
 from .multipart import parse_form
 from .reading import PipelineClient, Read
@@ -99,6 +101,13 @@ def create_service(
         """?mail=<mail id>: the runs from one mail. ?pair=<old SHA-256>:<new SHA-256>: every run of one pair."""
         shas = tuple(pair.split(":", 1)) if pair and ":" in pair else None
         return {"runs": [r.to_json() for r in store.latest(mail_id=mail, pair=shas)]}  # type: ignore[arg-type]
+
+    @api.get("/api/runs/{run_id}/flow")
+    def run_flow(run_id: str) -> dict[str, Any]:
+        """The run's way through the system, oldest first: received, each read and step (which LLM,
+        how long, tokens), corrections, stored. Horizon's "Show the flow" asks for it."""
+        r = found(run_id)
+        return build_flow("HORSE", r, store.reads_for_flow(r.id), store.flow_times(r.id), "Stored on the policy")
 
     @api.get("/api/runs/{run_id}")
     def run(run_id: str) -> dict[str, Any]:

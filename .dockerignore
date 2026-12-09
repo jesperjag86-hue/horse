@@ -1,0 +1,17 @@
+# Secrets, policies and outputs never go into the image.
+.env
+.data/
+.run/
+.cache/
+.runs-data/
+# Not needed at runtime
+.venv/
+.git/
+tests/
+scripts/
+dummy_data/
+**/__pycache__/
+.pytest_cache/
+*.md
+.DS_Store
+frontend/

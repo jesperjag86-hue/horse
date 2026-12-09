@@ -1,0 +1,102 @@
+# Policy comparison pipeline (HORSE). `make` (or `make help`) lists the commands.
+
+# Docker: the web page on your machine
+PORT ?= 8083
+# Local dev API (8010 HIRO, 8020 HIPPO, 8030 HARE); must match frontend/vite.config.ts
+API_DEV_PORT := 8040
+# Local dev web page (5180 HIRO, 5181 HIPPO, 5182 HARE)
+WEB_DEV_PORT := 5183
+COMPOSE := docker compose
+
+.DEFAULT_GOAL := help
+.PHONY: help install up down restart build logs logs-api logs-web logs-runs ps open dev-runs \
+        test test-py test-web dev-api dev-web run samples clean clean-cache clean-runs
+
+help: ## Show this list
+	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
+
+# --- Docker (web page + API) ---------------------------------------------------
+
+up: ## Build and start web + API + run service in the background -> http://localhost:8083 (PORT=... to change)
+	PORT=$(PORT) $(COMPOSE) up --build -d --remove-orphans
+	@echo "Open http://localhost:$(PORT)"
+
+down: ## Stop and remove the containers
+	$(COMPOSE) down
+
+restart: down up ## Restart (rebuilds the images)
+
+build: ## Build the images without starting them
+	$(COMPOSE) build
+
+logs: ## Follow the logs of all containers
+	$(COMPOSE) logs -f
+
+logs-api: ## Follow the pipeline API logs
+	$(COMPOSE) logs -f horse-pipeline
+
+logs-web: ## Follow the web (nginx) logs
+	$(COMPOSE) logs -f horse-web
+
+logs-runs: ## Follow the run service logs
+	$(COMPOSE) logs -f horse-runs
+
+ps: ## Show the containers and their health
+	$(COMPOSE) ps
+
+open: ## Open the web page in the browser
+	open http://localhost:$(PORT)
+
+# --- Local development -----------------------------------------------------------
+
+install: ## Install Python and front-end dependencies
+	uv sync
+	cd frontend && npm ci
+
+dev-api: ## Run the API locally on :8040 (keys from .env)
+	@echo ""
+	@echo "  API:        http://localhost:$(API_DEV_PORT)"
+	@echo "  Health:     http://localhost:$(API_DEV_PORT)/health"
+	@echo "  API docs:   http://localhost:$(API_DEV_PORT)/docs"
+	@echo "  Web page:   run 'make dev-web' in another terminal, then open http://localhost:$(WEB_DEV_PORT)"
+	@echo ""
+	uv run --env-file .env python main.py --serve --port $(API_DEV_PORT)
+
+dev-web: ## Run the web page with hot reload on :5183 (needs `make dev-api`)
+	@echo ""
+	@echo "  Web page:   http://localhost:$(WEB_DEV_PORT)   <- open this"
+	@echo "  API calls:  /api/* -> http://localhost:$(API_DEV_PORT) (start it with 'make dev-api')"
+	@echo ""
+	cd frontend && npm run dev -- --port $(WEB_DEV_PORT) --strictPort
+
+dev-runs: ## Run the run service locally on :8041 (compares with `make dev-api`; data in .runs-data/)
+	uv run python -m runs
+
+run: ## Run the pipeline on .data/ (CLI, writes .run/, uses .cache/)
+	uv run python main.py
+
+samples: ## Create the sample renewal pairs + answer files in .data/
+	uv run python -m dummy_data
+
+# --- Tests --------------------------------------------------------------------------
+
+test: test-py test-web ## Run all tests (no API calls, no credits)
+
+test-py: ## Python tests
+	uv run pytest -q
+
+test-web: ## Front-end tests (Vitest)
+	cd frontend && npm run test
+
+# --- Cleaning -----------------------------------------------------------------------
+
+clean: ## Stop containers, remove the built images and frontend/dist (keeps .cache/ and .run/)
+	$(COMPOSE) down --rmi local
+	rm -rf frontend/dist
+
+clean-cache: ## Delete .cache/ (the next run calls the LLM again)
+	rm -rf .cache
+
+clean-runs: ## Delete all run folders in .run/
+	rm -rf .run

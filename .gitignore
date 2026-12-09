@@ -1,0 +1,23 @@
+# Pipeline outputs (never commit)
+.run/
+.cache/
+# The run service's data when run locally (make dev-runs)
+.runs-data/
+
+# Policies are never committed. Generate the sample renewal pairs with
+# `uv run python -m dummy_data`.
+.data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store
+
+# Secrets
+.env
+
+# Front end
+frontend/node_modules/
+frontend/dist/

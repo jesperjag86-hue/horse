@@ -49,7 +49,7 @@ def create_service(
     start_worker: bool = True,
 ) -> FastAPI:
     log = logging.getLogger("horse.runs")
-    store = RunStore(settings.database_url)
+    store = RunStore(settings.database())
     review = Review(store)
     horizon = Horizon(store, settings, send)
     worker = Worker(settings, store, horizon, read or PipelineClient(settings))

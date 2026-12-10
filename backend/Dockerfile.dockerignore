@@ -3,9 +3,16 @@
 *
 !hyperparams.py
 !backend/main.py
+!backend/production.py
 !backend/pyproject.toml
 !backend/uv.lock
 !backend/pipeline
-!backend/runs
+!backend/service
+!backend/integrations
+!backend/comparisons
+!backend/database
+!frontend
+frontend/node_modules
+frontend/dist
 **/__pycache__
 **/.pytest_cache

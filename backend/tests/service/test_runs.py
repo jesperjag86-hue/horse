@@ -1,4 +1,4 @@
-"""The run service (runs/): HORSE inside Horizon. A fake pipeline and a fake Horizon:
+"""The service (service/, with database/ and integrations/): HORSE inside Horizon. A fake pipeline and a fake Horizon:
 no API is called, nothing leaves the test."""
 
 from __future__ import annotations
@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from runs.horizon import HttpAnswer
-from runs.reading import PipelineDown, ReadFailed, result_line
-from runs.service import create_service
-from runs.settings import RunServiceSettings
+from integrations.horizon import HttpAnswer
+from integrations.pipeline import PipelineDown, ReadFailed, result_line
+from service.api import create_service
+from service.settings import RunServiceSettings
 
 OLD, NEW = b"%PDF-1.4 old policy", b"%PDF-1.4 new policy"
 CHANGES = [{"area": "exclusion added", "old": None, "new": "Flood", "importance": "high"},

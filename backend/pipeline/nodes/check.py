@@ -7,7 +7,7 @@ compare step wrote and the policies' text.
               that changed is listed as a change
 
 complete is True (all right) or False (a warning says what to check). Without the policies'
-text (an underwriter's corrections, runs/corrections.py) only the premium rule is checked.
+text (an underwriter's corrections, comparisons/corrections.py) only the premium rule is checked.
 """
 
 from __future__ import annotations

@@ -6,10 +6,10 @@ import logging
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor
 
-from .horizon import Horizon
-from .reading import PipelineDown, Read, ReadFailed, failed_line, result_line, structured_result
-from .settings import RunServiceSettings
-from .store import Run, RunStore
+from integrations.horizon import Horizon
+from integrations.pipeline import PipelineDown, Read, ReadFailed, failed_line, result_line, structured_result
+from service.settings import RunServiceSettings
+from database import Run, RunStore
 
 
 class Worker:

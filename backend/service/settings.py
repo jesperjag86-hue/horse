@@ -13,19 +13,31 @@ class RunServiceSettings:
     value comes from an environment variable of the same name in upper case
     (DATABASE_URL, PUBLIC_URL, PIPELINE_URL, ...)."""
 
-    # HORSE's database: the PDFs, runs and reads (runs/store.py). PostgreSQL in Docker and
+    # HORSE's database: the PDFs, runs and reads (database/). PostgreSQL in Docker and
     # on Azure (postgresql://user:password@host:5432/horse?sslmode=require); SQLite locally.
     database_url: str = "sqlite:///.runs-data/runs.db"
     # The database password, kept out of DATABASE_URL: from DATABASE_PASSWORD or, if that is
     # not set, HORSE_DB_PASSWORD (this project's .env, which Horizon passes to the container).
     # Added to a PostgreSQL DATABASE_URL that has no password of its own.
     database_password: str = ""
+    # Where the documents' bytes go (integrations/documents.py): file:///data/documents (Docker),
+    # azure://<account>/<container> (Azure); empty: in the database (tests, local development).
+    documents_url: str = ""
+    # Retention: a stored run's document is removed this many days after it was stored (the run
+    # and its reads stay). 0: kept forever. python -m database retention (the migrate step runs it).
+    document_retention_days: int = 0
+    # True: bring the database to the latest revision when the service starts (tests, make dev);
+    # Docker and Azure set False: the migrate step (python -m database upgrade) has done it.
+    migrate_on_start: bool = True
     host: str = "127.0.0.1"
     port: int = 8041  # locally (make dev-runs); 8003 in Docker
     # How browsers reach the web page; each run's link on Horizon's board starts with it.
     public_url: str = "http://localhost:8083"
     pipeline_url: str = "http://localhost:8040"  # the pipeline API (python main.py --serve)
     pipeline_timeout: float = 600  # seconds per pair (LLM calls can wait on rate limits)
+    # The built web page (frontend/dist), served by this service with the pipeline's API under
+    # /api (service/web.py); /app/web in the image. Empty: no page (make dev: Vite serves it).
+    web_dir: str = ""
     horizon_url: str = ""  # Horizon's API, e.g. http://horizon:3000; empty: nothing is reported
     horizon_api_key: str = ""  # HORSE's key from Horizon's Admin page
     horizon_public_url: str = ""  # Horizon's board for the "← Horizon" link

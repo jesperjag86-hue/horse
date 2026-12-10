@@ -4,7 +4,7 @@ import { editorName } from "../editor";
 import { formatValue, formatWhen, label } from "../format";
 import { correctRun, type Correction, type Run } from "../runs";
 
-/** The values an underwriter can correct (runs/corrections.py, CorrectionRules). */
+/** The values an underwriter can correct (comparisons/corrections.py, CorrectionRules). */
 const FIELDS = ["policyholder", "policy_number", "currency", "old_period", "new_period", "old_premium", "new_premium"];
 const LISTS = ["changes", "unclear"]; // one entry per line
 const WIDE = ["policyholder", "old_period", "new_period"];

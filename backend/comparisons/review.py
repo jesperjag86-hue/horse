@@ -1,6 +1,6 @@
 """What HORSE and the underwriter do with a compared pair, before and when storing it:
 
-- corrections (runs/corrections.py): the underwriter fixes what the pipeline got wrong (the
+- corrections (comparisons/corrections.py): the underwriter fixes what the pipeline got wrong (the
   changes, the premiums, ...); the page, the card's line on Horizon's board and the stored
   comparison then use the corrected values;
 - storing: the comparison as corrected is stored on the policy, with who and when, and
@@ -14,9 +14,9 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
-from .corrections import CorrectionError, CorrectionRules, apply_corrections, check_field, parse_value
-from .reading import comparison_line, needs_check, ready_line
-from .store import Run, RunStore
+from comparisons.corrections import CorrectionError, CorrectionRules, apply_corrections, check_field, parse_value
+from integrations.pipeline import comparison_line, needs_check, ready_line
+from database import Run, RunStore
 
 
 @dataclass(frozen=True)

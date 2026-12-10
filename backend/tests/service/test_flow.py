@@ -1,11 +1,11 @@
-"""The run's flow (runs/flow.py, GET /api/runs/<id>/flow): what Horizon's "Show the flow" shows."""
+"""The run's flow (service/flow.py, GET /api/runs/<id>/flow): what Horizon's "Show the flow" shows."""
 
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 
-from runs.service import create_service
-from runs.settings import RunServiceSettings
+from service.api import create_service
+from service.settings import RunServiceSettings
 
 SOURCE = {"mail_id": "m1", "from": "Anna <anna@x.test>", "subject": "Hello", "received_at": "2026-12-09T08:00:00+00:00"}
 STEPS = {

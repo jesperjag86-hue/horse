@@ -1,7 +1,7 @@
 """Corrections: an underwriter fixes what the pipeline got wrong, before storing the comparison.
 
 A correction never changes a read (the reads are kept as they were); it is its own row in
-HORSE's database (runs/store.py, table corrections) for one run and one read, and the
+HORSE's database (database/, table corrections) for one run and one read, and the
 values shown and stored are the read's values with the corrections on top. Read again
 starts from a new read, so earlier corrections no longer apply to it. Every correction is
 kept, with who made it and when, which gives accuracy numbers per field.

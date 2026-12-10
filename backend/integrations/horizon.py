@@ -21,8 +21,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Callable
 from urllib.parse import quote
 
-from .settings import RunServiceSettings
-from .store import Run, RunStore
+from service.settings import RunServiceSettings
+from database import Run, RunStore
 
 
 @dataclass(frozen=True)

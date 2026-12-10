@@ -11,7 +11,7 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from .settings import RunServiceSettings
+from service.settings import RunServiceSettings
 
 
 class ReadFailed(Exception):

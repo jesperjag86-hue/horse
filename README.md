@@ -13,7 +13,9 @@ Like Horizon's: one folder per part, and only what you edit most in the root.
 ```
 README.md  Makefile  CLAUDE.md
 hyperparams.py      every setting of the pipeline (models, prompts, rules): edit here
-backend/            the Python: main.py (the graph), pipeline/, runs/ (the run service), dummy_data/, tests/,
+backend/            the Python: main.py (the graph), pipeline/, dummy_data/, tests/,
+                      service/ (the API and background loop), integrations/ (Horizon, the pipeline API),
+                      comparisons/ (corrections, storing), database/ (tables, revisions, the documents, the run_results view, the queries),
                     pyproject.toml, Dockerfile (built from the root: docker build -f backend/Dockerfile .)
 frontend/           the web page
 deploy/docker/      compose.yaml, and .env with the keys (copy .env.example)
@@ -67,11 +69,13 @@ Every step's result is cached by its settings and its input (`.cache/`), so chan
 | Part | Where | Docker service |
 |---|---|---|
 | Pipeline API: `POST /comparisons` (multipart, files `old` and `new`), stateless and read-only | `pipeline/server.py` | `horse-pipeline` |
-| Run service: the mail handler's `POST /inbox` (two PDFs, old first), the runs, Horizon's cards, the web page's API | `runs/` | `horse-runs` |
-| Database: every PDF, run (pair), comparison and correction (PostgreSQL; SQLite locally) | `runs/store.py` | `horse-db` |
-| Web page: compare a pair (`/`), the runs (`/runs`), one run (`/runs/<id>`) | `frontend/` | `horse-web` |
+| Run service: the mail handler's `POST /inbox` (two PDFs, old first), the runs, Horizon's cards, the web page's API | `backend/service/` (with `integrations/`, `comparisons/`, `database/`); also serves the web page (`service/web.py`) | `horse-runs` |
+| Database: every PDF, run (pair), comparison and correction (PostgreSQL; SQLite locally) | `database/` (revisions: `database/alembic/`; the PDFs: the volume `horse-documents`) | `horse-db`, before the service `horse-migrate` |
+| Web page: compare a pair (`/`), the runs (`/runs`), one run (`/runs/<id>`) | `frontend/` | served by `horse-runs` |
 
 On a run's page the underwriter sees both PDFs, the facts, the changes table and what is unclear. **Correct values** fixes what the pipeline got wrong: the premiums, periods, policyholder, and the changes as lines `area | old | new | importance`; the comparison is checked again. **Store the comparison on the policy** stores it and Horizon moves the card to Completed. Every correction is kept with who made it; `/runs` shows per field how often underwriters corrected what HORSE found.
+
+**Changing the tables: Alembic.** Every change is a revision in `backend/database/alembic/versions/` (`0001_baseline`: the tables as they were in December 2026; `0002`: documents outside the database). `python -m database upgrade` brings a database to the latest revision and rebuilds the `run_results` view; in Docker the one-shot `horse-migrate` runs it before the service, which then refuses an older database (`MIGRATE_ON_START=false`); locally and in the tests the service upgrades on start. **The documents are not in the database** when `DOCUMENTS_URL` is set (Docker: the volume `horse-documents`; Azure: Blob Storage); `DOCUMENT_RETENTION_DAYS` removes a stored run's document that many days after it was stored, keeping the run and its reads (0: kept).
 
 ## Inside Horizon
 

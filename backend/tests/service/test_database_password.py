@@ -1,4 +1,4 @@
-from runs.settings import RunServiceSettings
+from service.settings import RunServiceSettings
 
 
 def test_the_password_comes_from_the_projects_env_not_the_url():
